@@ -1,0 +1,22 @@
+{
+  "name": "RFS Flight Companion",
+  "short_name": "RFS Companion",
+  "description": "Real-time flight planning and tracking for RFS players",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0e1a",
+  "theme_color": "#0a0e1a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "https://fav.farm/✈️",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://fav.farm/✈️",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

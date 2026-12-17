@@ -1,300 +1,63 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
-  <meta name="apple-mobile-web-app-capable" content="yes"/>
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-  <meta name="theme-color" content="#0a0e1a"/>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>RFS Flight Companion</title>
-  <link rel="manifest" href="manifest.webmanifest"/>
-  <link rel="stylesheet" href="css/style.css"/>
-  <!-- MapLibre GL JS (free, iOS Safari compatible) -->
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.css"/>
-  <script src="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.js"></script>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- MapLibre -->
+  <link href="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.css" rel="stylesheet">
 </head>
+
 <body>
-
-<!-- ══ TOP BAR ══════════════════════════════════════ -->
-<header id="topbar">
-  <span class="topbar-logo">✈️ RFS Companion</span>
-  <div class="topbar-right">
-    <span id="utcClock">UTC 00:00:00</span>
-    <button id="langBtn">中文</button>
-    <button id="authTopBtn" data-i18n="btn_login">Sign In</button>
-  </div>
-</header>
-
-<!-- ══ PAGE: MAP ════════════════════════════════════ -->
-<section id="page-map" class="page active">
-  <div id="map"></div>
-  <div id="mapControls">
-    <div id="searchBar">
-      <input id="searchInput" type="text" placeholder="Search callsign, ICAO, place…"
-             data-i18n-ph="search_placeholder" autocomplete="off" autocapitalize="characters"/>
-      <button id="searchBtn">🔍</button>
+  <header class="topbar">
+    <div class="left">
+      <strong>RFS Flight Companion</strong>
+      <span id="appVersion" class="muted"></span>
     </div>
-    <div id="flightCount">Loading flights…</div>
-    <div id="searchResults"></div>
-  </div>
-</section>
-
-<!-- ══ PAGE: PLAN ════════════════════════════════════ -->
-<section id="page-plan" class="page">
-  <div class="page-inner">
-
-    <!-- Route Input -->
-    <div class="card">
-      <div class="card-header">
-        <span class="card-icon">🗺️</span>
-        <h2 data-i18n="tab_plan">Plan Route</h2>
-        <span class="badge" id="routeBadge">Ready</span>
-      </div>
-
-      <div class="input-row">
-        <div class="input-group">
-          <label data-i18n="dep_label">Departure ICAO</label>
-          <input id="depInput" type="text" placeholder="ZBAA" maxlength="4" autocomplete="off" autocapitalize="characters"/>
-        </div>
-        <div class="swap-btn" id="swapBtn">⇄</div>
-        <div class="input-group">
-          <label data-i18n="arr_label">Arrival ICAO</label>
-          <input id="arrInput" type="text" placeholder="VHHH" maxlength="4" autocomplete="off" autocapitalize="characters"/>
-        </div>
-      </div>
-
-      <div class="input-row" style="margin-top:10px">
-        <div class="input-group">
-          <label data-i18n="cruise_fl">Cruise Altitude</label>
-          <select id="cruiseFL">
-            <option value="280">FL280</option>
-            <option value="300">FL300</option>
-            <option value="320">FL320</option>
-            <option value="340">FL340</option>
-            <option value="350" selected>FL350</option>
-            <option value="360">FL360</option>
-            <option value="380">FL380</option>
-            <option value="400">FL400</option>
-          </select>
-        </div>
-        <div class="input-group">
-          <label data-i18n="aircraft">Aircraft</label>
-          <select id="aircraftType">
-            <option value="B738">Boeing 737-800</option>
-            <option value="A320">Airbus A320</option>
-            <option value="B77W" selected>Boeing 777-300ER</option>
-            <option value="B789">Boeing 787-9</option>
-            <option value="A359">Airbus A350-900</option>
-            <option value="A388">Airbus A380-800</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="input-row" style="margin-top:10px">
-        <div class="input-group">
-          <label>Registration (optional)</label>
-          <input id="regInput" type="text" placeholder="B-2047" maxlength="8" autocomplete="off" autocapitalize="characters"/>
-        </div>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn btn-primary" id="planBtn" data-i18n="btn_plan">Plan Route</button>
-        <button class="btn btn-secondary" id="clearPlanBtn" data-i18n="btn_clear">Clear</button>
-      </div>
-
-      <div class="loader" id="planLoader" style="display:none">
-        <div class="spinner"></div>
-        <span>Fetching route & weather…</span>
-      </div>
+    <div class="right">
+      <span id="utcClock" class="utc"></span>
+      <button id="langBtn" class="btn small">EN/中文</button>
+      <button id="signInBtn" class="btn small">Sign in</button>
+      <button id="signOutBtn" class="btn small" style="display:none;">Sign out</button>
     </div>
+  </header>
 
-    <!-- Results (hidden until planned) -->
-    <div id="planResults" style="display:none">
+  <main class="layout">
+    <section class="panel">
+      <h3>Search</h3>
+      <input id="searchInput" placeholder="Callsign / Registration / ICAO / Place" />
 
-      <!-- Weather Banner -->
-      <div class="wx-banner info" id="weatherBanner" style="display:none">
-        <span class="wx-banner-icon">ℹ️</span><span>Weather loading…</span>
+      <h3>Live</h3>
+      <div class="row">
+        <button id="departBtn" class="btn">Complete / Depart</button>
+        <button id="arriveBtn" class="btn">Arrive</button>
       </div>
+      <div id="statusBox" class="status"></div>
 
-      <!-- Flight Action Bar -->
-      <div class="btn-row" id="flightActionBar">
-        <button class="btn btn-green" id="departBtn" data-i18n="btn_depart">Depart ✈</button>
-        <button class="btn btn-red"   id="arriveBtn" data-i18n="btn_arrive" style="display:none">Arrived 🛬</button>
+      <h3>Chat</h3>
+      <div id="chatBox" class="chat"></div>
+      <div class="row">
+        <input id="chatInput" placeholder="Say something..." />
+        <button id="chatSendBtn" class="btn">Send</button>
       </div>
+    </section>
 
-      <!-- Route Summary -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-icon">📊</span>
-          <h2>Route Summary</h2>
-        </div>
-        <div class="info-grid" id="infoGrid"></div>
-      </div>
+    <section class="mapWrap">
+      <div id="map" class="map"></div>
+    </section>
+  </main>
 
-      <!-- Weather -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-icon">🌦️</span>
-          <h2>Airport Weather</h2>
-        </div>
-        <div class="wx-grid">
-          <div class="wx-box">
-            <div class="wx-head">
-              <span class="wx-icao" id="depWxIcao">DEP</span>
-              <span class="flt-cat" id="depFltCat">—</span>
-            </div>
-            <div class="wx-metar" id="depMetar">—</div>
-            <div class="wx-details" id="depWxDetails"></div>
-          </div>
-          <div class="wx-box">
-            <div class="wx-head">
-              <span class="wx-icao" id="arrWxIcao">ARR</span>
-              <span class="flt-cat" id="arrFltCat">—</span>
-            </div>
-            <div class="wx-metar" id="arrMetar">—</div>
-            <div class="wx-details" id="arrWxDetails"></div>
-          </div>
-        </div>
-      </div>
+  <!-- 非 module：先注入 window.SUPABASE_URL 等 -->
+  <script src="js/config.js"></script>
 
-      <!-- Waypoints -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-icon">📍</span>
-          <h2>Waypoints</h2>
-          <span class="badge" id="wptCount">0</span>
-        </div>
-        <div class="wpt-wrap">
-          <table>
-            <thead><tr><th>#</th><th>Ident</th><th>Type</th><th>Lat</th><th>Lon</th><th>Alt</th></tr></thead>
-            <tbody id="wptBody"></tbody>
-          </table>
-        </div>
-      </div>
+  <!-- 主入口：只保留一个 module -->
+  <script type="module" src="js/app.js"></script>
 
-      <!-- Briefing -->
-      <div class="card">
-        <div class="card-header">
-          <span class="card-icon">📋</span>
-          <h2>Pre-flight Briefing</h2>
-          <button class="btn-sm" id="copyBriefBtn">📋 Copy</button>
-        </div>
-        <pre class="brief-pre" id="briefPre"></pre>
-      </div>
-
-    </div><!-- /planResults -->
-
-    <!-- Popular Routes -->
-    <div class="card">
-      <div class="card-header">
-        <span class="card-icon">⭐</span>
-        <h2>Popular Routes</h2>
-      </div>
-      <div class="pop-tabs">
-        <button class="tab-btn active" data-region="CN">🇨🇳 China</button>
-        <button class="tab-btn"        data-region="ASIA">🌏 Asia</button>
-        <button class="tab-btn"        data-region="INT">🌍 International</button>
-      </div>
-      <div class="pop-grid" id="popGrid"></div>
-    </div>
-
-  </div>
-</section>
-
-<!-- ══ PAGE: CHAT ════════════════════════════════════ -->
-<section id="page-chat" class="page">
-  <div id="chatPage">
-    <div id="chatMessages"></div>
-    <div id="chatInput">
-      <input id="chatText" type="text" placeholder="Message the community…" maxlength="400" autocomplete="off"/>
-      <button id="chatSendBtn">➤</button>
-    </div>
-  </div>
-</section>
-
-<!-- ══ PAGE: ME ══════════════════════════════════════ -->
-<section id="page-me" class="page">
-  <div class="page-inner">
-
-    <!-- Profile -->
-    <div class="card">
-      <div class="card-header">
-        <span class="card-icon">👤</span>
-        <h2>My Profile</h2>
-        <button class="btn-sm" id="signOutBtn" data-i18n="logout">Sign Out</button>
-      </div>
-      <div class="profile-box">
-        <div class="avatar" id="avatarEmoji">?</div>
-        <div class="profile-info">
-          <div class="pname" id="profileName">—</div>
-          <div class="pcall" id="profileCall">—</div>
-          <div class="ptier" id="profileTier">Standard Free</div>
-        </div>
-      </div>
-      <div class="input-row" style="margin-top:14px">
-        <div class="input-group">
-          <label>Callsign</label>
-          <input id="callsignInput" type="text" placeholder="e.g. CCA1234" maxlength="8" autocomplete="off" autocapitalize="characters"/>
-        </div>
-        <button class="btn btn-primary" id="saveCallsignBtn" style="flex:0;padding:11px 18px;align-self:flex-end">Save</button>
-      </div>
-    </div>
-
-    <!-- Flight History -->
-    <div class="card">
-      <div class="card-header">
-        <span class="card-icon">🕐</span>
-        <h2 data-i18n="my_flights">Flight History</h2>
-      </div>
-      <div id="myFlightsList">
-        <div style="color:var(--text3);text-align:center;padding:20px">Sign in to see your flights</div>
-      </div>
-    </div>
-
-    <!-- About -->
-    <div class="card">
-      <div class="card-header">
-        <span class="card-icon">ℹ️</span>
-        <h2>About</h2>
-      </div>
-      <div style="font-size:13px;color:var(--text3);line-height:1.8">
-        <div>✈️ <b>RFS Flight Companion</b> v1.0.0-beta</div>
-        <div style="margin-top:8px">Weather: NOAA Aviation Weather Center</div>
-        <div>Routes: FlightPlanDatabase + Great Circle</div>
-        <div>Map: OpenStreetMap + CartoDB</div>
-        <div style="margin-top:8px;color:var(--text2)">For simulation use only. Not for real navigation.</div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- ══ BOTTOM NAV ════════════════════════════════════ -->
-<nav id="bottomnav">
-  <button class="nav-btn active" data-tab="map">  <span>🌐</span><small data-i18n="tab_map">Map</small></button>
-  <button class="nav-btn"        data-tab="plan"> <span>🗺️</span><small data-i18n="tab_plan">Plan</small></button>
-  <button class="nav-btn"        data-tab="chat"> <span>💬</span><small data-i18n="tab_chat">Chat</small></button>
-  <button class="nav-btn"        data-tab="me">   <span>👤</span><small data-i18n="tab_me">Me</small></button>
-</nav>
-
-<!-- ══ AUTH MODAL ════════════════════════════════════ -->
-<div id="authModal">
-  <div class="modal-box">
-    <div class="modal-title" id="authTitle">Sign In</div>
-    <div id="nameRow" style="display:none">
-      <input class="modal-input" id="authName" type="text" placeholder="Display Name" autocomplete="name"/>
-    </div>
-    <input class="modal-input" id="authEmail"    type="email"    placeholder="Email" autocomplete="email"/>
-    <input class="modal-input" id="authPass"     type="password" placeholder="Password" autocomplete="current-password"/>
-    <div class="modal-err" id="authErr"></div>
-    <button class="btn btn-primary" id="authSubmitBtn" style="width:100%">Sign In</button>
-    <div class="modal-toggle" id="authToggle">Don't have an account? Register</div>
-  </div>
-</div>
-
-<!-- Scripts (ES modules) -->
-<script type="module" src="js/config.js"></script>
-<script type="module" src="js/app.js"></script>
-
+  <!-- MapLibre JS（非 module 也能用；我们在 app.js 里用 window.maplibregl） -->
+  <script src="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.js"></script>
 </body>
 </html>

@@ -1,0 +1,666 @@
+/* ==========================================
+   RFS Flight Companion — 完整样式
+   深色航空主题，iOS 优化
+   ========================================== */
+
+/* ---- 基础重置 & CSS 变量 ---- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --bg-dark:       #0a0e1a;
+  --bg-card:       #111827;
+  --bg-card2:      #1a2235;
+  --accent-blue:   #3b82f6;
+  --accent-green:  #22c55e;
+  --accent-yellow: #eab308;
+  --accent-red:    #ef4444;
+  --accent-orange: #f97316;
+  --text-primary:  #f1f5f9;
+  --text-secondary:#94a3b8;
+  --text-muted:    #64748b;
+  --border:        #1e293b;
+  --border-light:  #2d3f5a;
+  --radius:        12px;
+  --radius-sm:     8px;
+  --shadow:        0 4px 24px rgba(0,0,0,0.5);
+  --font:          -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+                   'Segoe UI', system-ui, sans-serif;
+  --font-mono:     'SF Mono', 'Menlo', 'Monaco', monospace;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  /* iOS 安全区适配 */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---- 顶部导航栏 ---- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(10, 14, 26, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  background: linear-gradient(135deg, #60a5fa, #34d399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.version {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--bg-card2);
+  padding: 2px 6px;
+  border-radius: 20px;
+  border: 1px solid var(--border-light);
+}
+
+.clock {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-blue);
+  letter-spacing: 1px;
+  background: var(--bg-card2);
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border-light);
+}
+
+/* ---- 主内容区 ---- */
+.main-container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 16px 12px 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---- 卡片基础 ---- */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  box-shadow: var(--shadow);
+  animation: fadeUp 0.3s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.card-icon {
+  font-size: 20px;
+}
+
+.card-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+/* ---- 徽章 ---- */
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--bg-card2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+
+.badge.green { background: rgba(34,197,94,0.15); color: var(--accent-green); border-color: rgba(34,197,94,0.3); }
+.badge.yellow { background: rgba(234,179,8,0.15); color: var(--accent-yellow); border-color: rgba(234,179,8,0.3); }
+.badge.red { background: rgba(239,68,68,0.15); color: var(--accent-red); border-color: rgba(239,68,68,0.3); }
+
+/* ---- 输入行 ---- */
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+}
+
+.input-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.input-group input,
+.input-group select {
+  background: var(--bg-card2);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 16px;  /* iOS: 防止自动缩放 */
+  font-weight: 600;
+  padding: 12px 14px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.input-group select {
+  text-transform: none;
+  letter-spacing: 0;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  padding-right: 36px;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+
+/* ---- 交换按钮 ---- */
+.swap-btn {
+  font-size: 20px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 10px 4px;
+  flex-shrink: 0;
+  transition: color 0.2s, transform 0.3s;
+  align-self: flex-end;
+  margin-bottom: 2px;
+}
+.swap-btn:active {
+  transform: rotate(180deg);
+  color: var(--accent-blue);
+}
+
+/* ---- 按钮 ---- */
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.2s, opacity 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(59,130,246,0.35);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 6px 20px rgba(59,130,246,0.5);
+}
+
+.btn-secondary {
+  background: var(--bg-card2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+
+.btn-small {
+  padding: 5px 12px;
+  font-size: 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  background: var(--bg-card2);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.2s;
+}
+
+.btn-small:active {
+  background: var(--accent-blue);
+  color: white;
+  border-color: var(--accent-blue);
+}
+
+/* ---- 加载动画 ---- */
+.loader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.loader-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border-light);
+  border-top-color: var(--accent-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- 天气预警横幅 ---- */
+.weather-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  animation: fadeUp 0.3s ease both;
+}
+
+.weather-banner.info    { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+.weather-banner.ok      { background: rgba(34,197,94,0.12);  border: 1px solid rgba(34,197,94,0.3);  color: #86efac; }
+.weather-banner.caution { background: rgba(234,179,8,0.12);  border: 1px solid rgba(234,179,8,0.3);  color: #fde047; }
+.weather-banner.warning { background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.3); color: #fdba74; }
+.weather-banner.danger  { background: rgba(239,68,68,0.12);  border: 1px solid rgba(239,68,68,0.3);  color: #fca5a5; }
+
+.banner-icon { font-size: 20px; flex-shrink: 0; }
+
+/* ---- 地图 ---- */
+.map-card { padding-bottom: 0; overflow: hidden; }
+#map {
+  height: 300px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: #0a0e1a;
+}
+
+/* Leaflet 深色主题适配 */
+.leaflet-tile-pane { filter: brightness(0.8) saturate(0.9); }
+.leaflet-popup-content-wrapper {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow) !important;
+}
+.leaflet-popup-tip { background: var(--bg-card) !important; }
+.leaflet-popup-content { margin: 10px 14px !important; font-size: 13px !important; }
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot.dep { background: var(--accent-green); }
+.dot.arr { background: var(--accent-red); }
+.dot.wpt { background: var(--accent-blue); }
+
+/* ---- 航线信息网格 ---- */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.info-item {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.info-item .info-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.info-item .info-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.info-item .info-value.blue   { color: var(--accent-blue); }
+.info-item .info-value.green  { color: var(--accent-green); }
+.info-item .info-value.yellow { color: var(--accent-yellow); }
+.info-item .info-value.orange { color: var(--accent-orange); }
+
+/* 全宽 info-item */
+.info-item.full {
+  grid-column: 1 / -1;
+}
+.info-item.full .info-value {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--accent-blue);
+  word-break: break-all;
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+}
+
+/* ---- 天气卡片 ---- */
+.weather-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.weather-box {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.wx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.wx-icao {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.flt-cat {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+.flt-cat.VFR  { background: rgba(34,197,94,0.2);  color: var(--accent-green); }
+.flt-cat.MVFR { background: rgba(59,130,246,0.2);  color: #60a5fa; }
+.flt-cat.IFR  { background: rgba(239,68,68,0.2);   color: var(--accent-red); }
+.flt-cat.LIFR { background: rgba(168,85,247,0.2);  color: #c084fc; }
+
+.wx-metar {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  word-break: break-all;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  padding: 8px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 6px;
+}
+
+.wx-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.wx-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.wx-row .wx-key   { color: var(--text-muted); }
+.wx-row .wx-val   { font-weight: 600; color: var(--text-primary); }
+
+.refresh-btn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 4px;
+  transition: transform 0.3s;
+  margin-left: auto;
+}
+.refresh-btn:active { transform: rotate(360deg); }
+
+/* ---- 航路点表格 ---- */
+.wpt-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.wpt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.wpt-table th {
+  background: var(--bg-card2);
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.wpt-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.wpt-table tr:last-child td { border-bottom: none; }
+
+.wpt-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+.wpt-ident { font-weight: 700; color: var(--text-primary); font-family: var(--font-mono); letter-spacing: 1px; }
+.wpt-type  { font-size: 10px; padding: 2px 6px; border-radius: 10px; background: var(--bg-dark); border: 1px solid var(--border-light); }
+
+.wpt-type.APT { color: var(--accent-green); border-color: rgba(34,197,94,0.3); }
+.wpt-type.VOR { color: #a78bfa; border-color: rgba(167,139,250,0.3); }
+.wpt-type.NDB { color: #fb923c; border-color: rgba(251,146,60,0.3); }
+.wpt-type.FIX { color: var(--accent-blue); border-color: rgba(59,130,246,0.3); }
+
+/* ---- 飞行简报 ---- */
+.brief-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bg-card2);
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+/* ---- 热门航线 ---- */
+.popular-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tab {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card2);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab.active {
+  background: rgba(59,130,246,0.15);
+  border-color: rgba(59,130,246,0.4);
+  color: #60a5fa;
+}
+
+.popular-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.popular-item {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.popular-item:active {
+  border-color: var(--accent-blue);
+  background: rgba(59,130,246,0.1);
+  transform: scale(0.97);
+}
+
+.popular-route {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.popular-name {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ---- 底部导航栏 ---- */
+.bottomnav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  background: rgba(10,14,26,0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-family: var(--font);
+  transition: color 0.2s;
+}
+
+.nav-btn span { font-size: 20px; }
+.nav-btn small { font-size: 10px; font-weight: 500; }
+
+.nav-btn.active {
+  color: var(--accent-blue);
+}
+
+/* ---- 响应式 ---- */
+@media (max-width: 400px) {
+  .weather-grid { grid-template-columns: 1fr; }
+  .info-grid { grid-template-columns: 1fr; }
+  .popular-grid { grid-template-columns: 1fr; }
+  .wx-metar { font-size: 9px; }
+}
+
+/* ---- 滚动条 ---- */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }

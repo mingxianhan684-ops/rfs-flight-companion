@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>✈️ RFS Flight Companion</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Leaflet 地图 (免费开源) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+  <!-- ===== 顶部导航栏 ===== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo">✈️ RFS Companion</span>
+      <span class="version">v1.0</span>
+    </div>
+    <div class="topbar-right">
+      <div class="clock" id="utcClock">UTC 00:00:00</div>
+    </div>
+  </header>
+
+  <!-- ===== 主内容区 ===== -->
+  <main class="main-container">
+
+    <!-- ① 航线规划面板 -->
+    <section class="card" id="plannerCard">
+      <div class="card-header">
+        <span class="card-icon">🗺️</span>
+        <h2>航线规划</h2>
+        <span class="badge" id="routeStatus">待规划</span>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label>出发机场 ICAO</label>
+          <input
+            type="text"
+            id="depInput"
+            placeholder="如 ZBAA"
+            maxlength="4"
+            autocomplete="off"
+            autocapitalize="characters"
+          />
+        </div>
+        <div class="swap-btn" id="swapBtn" title="交换">⇄</div>
+        <div class="input-group">
+          <label>到达机场 ICAO</label>
+          <input
+            type="text"
+            id="arrInput"
+            placeholder="如 VHHH"
+            maxlength="4"
+            autocomplete="off"
+            autocapitalize="characters"
+          />
+        </div>
+      </div>
+
+      <div class="input-row" style="margin-top:10px;">
+        <div class="input-group" style="flex:1;">
+          <label>巡航高度层</label>
+          <select id="cruiseFL">
+            <option value="280">FL280</option>
+            <option value="300">FL300</option>
+            <option value="320">FL320</option>
+            <option value="340">FL340</option>
+            <option value="350" selected>FL350</option>
+            <option value="360">FL360</option>
+            <option value="380">FL380</option>
+            <option value="400">FL400</option>
+          </select>
+        </div>
+        <div class="input-group" style="flex:1;">
+          <label>机型</label>
+          <select id="aircraftType">
+            <option value="B738">Boeing 737-800</option>
+            <option value="A320">Airbus A320</option>
+            <option value="B77W" selected>Boeing 777-300ER</option>
+            <option value="B789">Boeing 787-9</option>
+            <option value="A359">Airbus A350-900</option>
+            <option value="A388">Airbus A380-800</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="planBtn">
+          🔍 规划航线
+        </button>
+        <button class="btn btn-secondary" id="clearBtn">
+          🗑️ 清除
+        </button>
+      </div>
+
+      <!-- 加载动画 -->
+      <div class="loader" id="planLoader" style="display:none;">
+        <div class="loader-spinner"></div>
+        <span>正在规划航线与获取天气…</span>
+      </div>
+    </section>
+
+    <!-- ② 天气预警横幅 -->
+    <div class="weather-banner" id="weatherBanner" style="display:none;">
+      <span class="banner-icon" id="bannerIcon">⚠️</span>
+      <span class="banner-text" id="bannerText">正在加载天气数据…</span>
+    </div>
+
+    <!-- ③ 地图面板 -->
+    <section class="card map-card" id="mapCard" style="display:none;">
+      <div class="card-header">
+        <span class="card-icon">🌐</span>
+        <h2>航路地图</h2>
+        <span class="map-legend">
+          <span class="dot dep"></span>出发
+          <span class="dot arr"></span>到达
+          <span class="dot wpt"></span>航路点
+        </span>
+      </div>
+      <div id="map"></div>
+    </section>
+
+    <!-- ④ 航线信息卡片 -->
+    <section class="card info-card" id="infoCard" style="display:none;">
+      <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2>航线摘要</h2>
+      </div>
+      <div class="info-grid" id="infoGrid">
+        <!-- 由 JS 动态填充 -->
+      </div>
+    </section>
+
+    <!-- ⑤ 天气详情双栏 -->
+    <section class="card weather-card" id="weatherCard" style="display:none;">
+      <div class="card-header">
+        <span class="card-icon">🌦️</span>
+        <h2>机场天气</h2>
+        <button class="refresh-btn" id="refreshWeatherBtn" title="刷新">🔄</button>
+      </div>
+      <div class="weather-grid">
+        <!-- 出发机场天气 -->
+        <div class="weather-box" id="depWeatherBox">
+          <div class="wx-header">
+            <span class="wx-icao" id="depWxIcao">出发机场</span>
+            <span class="flt-cat" id="depFltCat">—</span>
+          </div>
+          <div class="wx-metar" id="depMetar">等待查询…</div>
+          <div class="wx-details" id="depWxDetails"></div>
+        </div>
+        <!-- 到达机场天气 -->
+        <div class="weather-box" id="arrWeatherBox">
+          <div class="wx-header">
+            <span class="wx-icao" id="arrWxIcao">到达机场</span>
+            <span class="flt-cat" id="arrFltCat">—</span>
+          </div>
+          <div class="wx-metar" id="arrMetar">等待查询…</div>
+          <div class="wx-details" id="arrWxDetails"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑥ 航路点列表 -->
+    <section class="card wpt-card" id="wptCard" style="display:none;">
+      <div class="card-header">
+        <span class="card-icon">📍</span>
+        <h2>航路点列表</h2>
+        <span class="badge" id="wptCount">0 个点</span>
+      </div>
+      <div class="wpt-table-wrap">
+        <table class="wpt-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>标识符</th>
+              <th>类型</th>
+              <th>纬度</th>
+              <th>经度</th>
+              <th>高度</th>
+            </tr>
+          </thead>
+          <tbody id="wptTableBody">
+            <!-- 由 JS 动态填充 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ⑦ 飞行简报 -->
+    <section class="card brief-card" id="briefCard" style="display:none;">
+      <div class="card-header">
+        <span class="card-icon">📋</span>
+        <h2>飞行前简报</h2>
+        <button class="btn btn-small" id="copyBriefBtn">📋 复制</button>
+      </div>
+      <pre class="brief-text" id="briefText"></pre>
+    </section>
+
+    <!-- ⑧ 热门航线快速选择 -->
+    <section class="card popular-card">
+      <div class="card-header">
+        <span class="card-icon">⭐</span>
+        <h2>热门航线快速选择</h2>
+      </div>
+      <div class="popular-tabs">
+        <button class="tab active" data-region="CN">🇨🇳 中国</button>
+        <button class="tab" data-region="ASIA">🌏 亚洲</button>
+        <button class="tab" data-region="INT">🌍 国际</button>
+      </div>
+      <div class="popular-grid" id="popularGrid">
+        <!-- 由 JS 渲染 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== 底部导航 ===== -->
+  <nav class="bottomnav">
+    <button class="nav-btn active" data-tab="planner">
+      <span>🗺️</span><small>规划</small>
+    </button>
+    <button class="nav-btn" data-tab="weather">
+      <span>🌦️</span><small>天气</small>
+    </button>
+    <button class="nav-btn" data-tab="waypoints">
+      <span>📍</span><small>航路点</small>
+    </button>
+    <button class="nav-btn" data-tab="briefing">
+      <span>📋</span><small>简报</small>
+    </button>
+  </nav>
+
+  <!-- JS 文件 -->
+  <script src="js/weather.js"></script>
+  <script src="js/routes.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

@@ -1,116 +1,183 @@
-// ============================================================
-//  map.js — 地图模块 (Leaflet + OpenStreetMap)
-// ============================================================
+export class MapService {
+  constructor() {
+    this.map = null;
+    this.flights = [];
+    this.loaded = false;
+    this.sourceId = 'active-flights';
+    this.layerId = 'active-flight-points';
+  }
 
-const MapService = {
-  map: null,
-  routeLayer: null,
-  markerLayer: null,
-
-  /**
-   * 初始化地图
-   */
   init() {
-    if (this.map) return;
+    if (this.map) return this.map;
 
-    this.map = L.map('map', {
-      center: [30, 100],
-      zoom: 4,
-      zoomControl: true,
-      attributionControl: false
+    if (!window.maplibregl) {
+      throw new Error('MapLibre GL JS did not load.');
+    }
+
+    this.map = new window.maplibregl.Map({
+      container: 'map',
+      style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+      center: [0, 20],
+      zoom: 2,
+      attributionControl: true
     });
 
-    // 深色底图
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '© OSM © CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(this.map);
-
-    this.routeLayer  = L.layerGroup().addTo(this.map);
-    this.markerLayer = L.layerGroup().addTo(this.map);
-  },
-
-  /**
-   * 绘制航线
-   * @param {Array} nodes - 航路点节点数组
-   */
-  drawRoute(nodes) {
-    if (!this.map) this.init();
-
-    this.routeLayer.clearLayers();
-    this.markerLayer.clearLayers();
-
-    if (!nodes || nodes.length < 2) return;
-
-    const validNodes = nodes.filter(n =>
-      n.lat !== undefined && n.lon !== undefined &&
-      !isNaN(n.lat) && !isNaN(n.lon)
+    this.map.addControl(
+      new window.maplibregl.NavigationControl({ showCompass: true }),
+      'top-right'
     );
 
-    if (validNodes.length < 2) return;
+    this.map.on('load', () => {
+      this.loaded = true;
 
-    // 大圆弧线（蓝色）
-    const latlngs = validNodes.map(n => [n.lat, n.lon]);
-    L.polyline(latlngs, {
-      color: '#3b82f6',
-      weight: 2.5,
-      opacity: 0.9,
-      dashArray: null
-    }).addTo(this.routeLayer);
+      this.map.addSource(this.sourceId, {
+        type: 'geojson',
+        data: this._geoJson()
+      });
 
-    // 绘制所有节点
-    validNodes.forEach((node, i) => {
-      const isFirst  = i === 0;
-      const isLast   = i === validNodes.length - 1;
-      const isAirport = node.type === 'APT' || isFirst || isLast;
+      this.map.addLayer({
+        id: this.layerId,
+        type: 'circle',
+        source: this.sourceId,
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 5, 8, 9],
+          'circle-color': [
+            'match',
+            ['get', 'position_source'],
+            'device', '#22c55e',
+            'manual', '#eab308',
+            '#3b82f6'
+          ],
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 1.5,
+          'circle-opacity': 0.95
+        }
+      });
 
-      let marker;
-      if (isFirst) {
-        // 出发机场 — 绿色飞机图标
-        marker = L.circleMarker([node.lat, node.lon], {
-          radius: 10, fillColor: '#22c55e', color: '#fff',
-          weight: 2, fillOpacity: 1
-        }).addTo(this.markerLayer);
-      } else if (isLast) {
-        // 到达机场 — 红色图标
-        marker = L.circleMarker([node.lat, node.lon], {
-          radius: 10, fillColor: '#ef4444', color: '#fff',
-          weight: 2, fillOpacity: 1
-        }).addTo(this.markerLayer);
-      } else {
-        // 途经航路点 — 小蓝点
-        marker = L.circleMarker([node.lat, node.lon], {
-          radius: isAirport ? 6 : 4,
-          fillColor: isAirport ? '#f97316' : '#60a5fa',
-          color: '#fff',
-          weight: 1.5,
-          fillOpacity: 0.9
-        }).addTo(this.markerLayer);
-      }
+      this.map.on('click', this.layerId, (event) => this._showPopup(event));
+      this.map.on('mouseenter', this.layerId, () => {
+        this.map.getCanvas().style.cursor = 'pointer';
+      });
+      this.map.on('mouseleave', this.layerId, () => {
+        this.map.getCanvas().style.cursor = '';
+      });
 
-      // 弹窗
-      if (marker) {
-        const typeLabel = { APT:'机场', VOR:'VOR台', NDB:'NDB台', FIX:'定位点' };
-        marker.bindPopup(`
-          <strong>${node.ident}</strong><br>
-          类型: ${typeLabel[node.type] || node.type}<br>
-          坐标: ${node.lat.toFixed(4)}°, ${node.lon.toFixed(4)}°
-          ${node.alt ? `<br>高度: ${node.alt} ft` : ''}
-        `);
+      this.setFlights(this.flights);
+    });
+
+    this.map.on('error', (event) => console.warn('MapLibre error:', event.error || event));
+
+    document.getElementById('fitFlightsBtn')?.addEventListener('click', () => {
+      if (!this.fitFlights()) {
+        const status = document.getElementById('statusBox');
+        if (status) status.textContent = 'No reported flight positions to fit.';
       }
     });
 
-    // 自动缩放到航线范围
-    const bounds = L.latLngBounds(latlngs);
-    this.map.fitBounds(bounds, { padding: [30, 30], maxZoom: 8 });
-  },
-
-  /**
-   * 重置地图
-   */
-  reset() {
-    if (this.routeLayer)  this.routeLayer.clearLayers();
-    if (this.markerLayer) this.markerLayer.clearLayers();
+    return this.map;
   }
-};
+
+  setFlights(flights) {
+    this.flights = Array.isArray(flights) ? flights : [];
+
+    const source = this.map?.getSource(this.sourceId);
+    if (source) source.setData(this._geoJson());
+  }
+
+  fitFlights() {
+    if (!this.map || !this.loaded) return false;
+
+    const points = this.flights
+      .filter((flight) => this._hasPosition(flight))
+      .map((flight) => [Number(flight.lon), Number(flight.lat)]);
+
+    if (!points.length) return false;
+
+    if (points.length === 1) {
+      this.map.flyTo({ center: points[0], zoom: 5 });
+      return true;
+    }
+
+    const longitudes = points.map(([lon]) => lon);
+    const latitudes = points.map(([, lat]) => lat);
+
+    this.map.fitBounds(
+      [
+        [Math.min(...longitudes), Math.min(...latitudes)],
+        [Math.max(...longitudes), Math.max(...latitudes)]
+      ],
+      { padding: 50, maxZoom: 5 }
+    );
+
+    return true;
+  }
+
+  _hasPosition(flight) {
+    if (flight.lat == null || flight.lon == null) return false;
+    const lat = Number(flight.lat);
+    const lon = Number(flight.lon);
+
+    return Number.isFinite(lat) && Number.isFinite(lon) &&
+      lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+  }
+
+  _geoJson() {
+    const features = this.flights
+      .filter((flight) => this._hasPosition(flight))
+      .map((flight) => ({
+        type: 'Feature',
+        geometry: {
+          type: 'Point',
+          coordinates: [Number(flight.lon), Number(flight.lat)]
+        },
+        properties: {
+          callsign: flight.callsign || '',
+          flight_number: flight.flight_number || '',
+          registration: flight.registration || '',
+          aircraft_type: flight.aircraft_type || '',
+          dep_icao: flight.dep_icao || '',
+          arr_icao: flight.arr_icao || '',
+          position_source: flight.position_source || ''
+        }
+      }));
+
+    return { type: 'FeatureCollection', features };
+  }
+
+  _showPopup(event) {
+    const properties = event.features?.[0]?.properties;
+    if (!properties) return;
+
+    // Use textContent rather than interpolating database data into HTML.
+    const content = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent =
+      properties.callsign ||
+      properties.flight_number ||
+      properties.registration ||
+      'Active flight';
+    content.append(title);
+
+    const rows = [
+      ['Route', `${properties.dep_icao || '—'} → ${properties.arr_icao || '—'}`],
+      ['Aircraft', properties.aircraft_type || '—'],
+      [
+        'Position source',
+        properties.position_source === 'device'
+          ? 'Device GPS — not RFS telemetry'
+          : properties.position_source || 'Reported position'
+      ]
+    ];
+
+    for (const [label, value] of rows) {
+      const row = document.createElement('p');
+      row.textContent = `${label}: ${value}`;
+      content.append(row);
+    }
+
+    new window.maplibregl.Popup({ closeButton: true })
+      .setLngLat(event.lngLat)
+      .setDOMContent(content)
+      .addTo(this.map);
+  }
+}

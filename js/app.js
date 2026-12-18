@@ -1,5 +1,5 @@
 // js/app.js
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 // 1) 初始化 Supabase：只做一次，放到 window 上
 if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {

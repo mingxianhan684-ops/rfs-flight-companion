@@ -1,45 +1,58 @@
-// js/auth.js
-export function initAuthUI() {
-  const sb = window.sb;
+export function initAuthUI(supabase) {
+  const signInButton = document.getElementById('signInBtn');
+  const signOutButton = document.getElementById('signOutBtn');
+  const status = document.getElementById('authStatus');
 
-  const signInBtn = document.getElementById('signInBtn');
-  const signOutBtn = document.getElementById('signOutBtn');
+  function render(session) {
+    const signedIn = Boolean(session?.user);
 
-  const applyAuthUI = (session) => {
-    const authed = !!session;
-    if (signInBtn) signInBtn.style.display = authed ? 'none' : '';
-    if (signOutBtn) signOutBtn.style.display = authed ? '' : 'none';
-  };
+    if (signInButton) signInButton.hidden = signedIn;
+    if (signOutButton) signOutButton.hidden = !signedIn;
 
-  // 初始状态
-  sb.auth.getSession().then(({ data }) => {
-    applyAuthUI(data.session);
-  });
+    if (status) {
+      status.textContent = signedIn
+        ? (session.user.email || 'Signed in')
+        : 'Not signed in';
+    }
+  }
 
-  // 监听登录状态变化
-  sb.auth.onAuthStateChange((_event, session) => {
-    applyAuthUI(session);
-  });
+  async function loadSession() {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+      if (status) status.textContent = `Auth unavailable: ${error.message}`;
+      return;
+    }
+    render(data.session);
+  }
 
-  if (signInBtn) {
-    signInBtn.addEventListener('click', async () => {
-      const email = prompt('Email:');
-      if (!email) return;
+  signInButton?.addEventListener('click', async () => {
+    const email = window.prompt('Email address for a sign-in link:')?.trim();
+    if (!email) return;
 
-      const { error } = await sb.auth.signInWithOtp({
+    signInButton.disabled = true;
+
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: location.href }
+        options: { emailRedirectTo: location.origin }
       });
 
-      if (error) alert(error.message);
-      else alert('Magic link sent. Check your email.');
-    });
-  }
+      if (error) throw error;
+      if (status) status.textContent = 'Sign-in link sent. Check your email.';
+    } catch (error) {
+      if (status) status.textContent = error.message || String(error);
+    } finally {
+      signInButton.disabled = false;
+    }
+  });
 
-  if (signOutBtn) {
-    signOutBtn.addEventListener('click', async () => {
-      const { error } = await sb.auth.signOut();
-      if (error) alert(error.message);
-    });
-  }
+  signOutButton?.addEventListener('click', async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      if (status) status.textContent = error.message;
+    }
+  });
+
+  supabase.auth.onAuthStateChange((_event, session) => render(session));
+  void loadSession();
 }

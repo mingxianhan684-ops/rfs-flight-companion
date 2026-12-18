@@ -3,61 +3,155 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0e1a" />
   <title>RFS Flight Companion</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="css/style.css" />
-
-  <!-- MapLibre -->
-  <link href="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.css" rel="stylesheet">
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.css"
+  />
 </head>
-
 <body>
   <header class="topbar">
-    <div class="left">
-      <strong>RFS Flight Companion</strong>
-      <span id="appVersion" class="muted"></span>
+    <div class="brand-block">
+      <strong class="logo" data-i18n="appTitle">RFS Flight Companion</strong>
+      <span id="appVersion" class="version"></span>
     </div>
-    <div class="right">
-      <span id="utcClock" class="utc"></span>
-      <button id="langBtn" class="btn small">EN/中文</button>
-      <button id="signInBtn" class="btn small">Sign in</button>
-      <button id="signOutBtn" class="btn small" style="display:none;">Sign out</button>
+
+    <div class="topbar-actions">
+      <span id="utcClock" class="clock" aria-label="UTC time"></span>
+      <button id="langBtn" class="button button-small" type="button">中文</button>
+      <span id="authStatus" class="auth-status" role="status"></span>
+      <button id="signInBtn" class="button button-small" type="button">Sign in</button>
+      <button id="signOutBtn" class="button button-small" type="button" hidden>Sign out</button>
     </div>
   </header>
 
   <main class="layout">
-    <section class="panel">
-      <h3>Search</h3>
-      <input id="searchInput" placeholder="Callsign / Registration / ICAO / Place" />
+    <aside class="panel control-panel">
+      <section>
+        <h1 data-i18n="searchTitle">Search active flights</h1>
+        <input
+          id="searchInput"
+          type="search"
+          autocomplete="off"
+          data-i18n-placeholder="searchPlaceholder"
+          placeholder="Callsign, registration, flight number, or ICAO"
+          aria-label="Search active flights"
+        />
+        <p class="help-text">
+          Searches active flights by callsign, registration, flight number, and airport code.
+        </p>
+      </section>
 
-      <h3>Live</h3>
-      <div class="row">
-        <button id="departBtn" class="btn">Complete / Depart</button>
-        <button id="arriveBtn" class="btn">Arrive</button>
-      </div>
-      <div id="statusBox" class="status"></div>
+      <section>
+        <h2 data-i18n="shareTitle">Share a flight</h2>
 
-      <h3>Chat</h3>
-      <div id="chatBox" class="chat"></div>
-      <div class="row">
-        <input id="chatInput" placeholder="Say something..." />
-        <button id="chatSendBtn" class="btn">Send</button>
-      </div>
-    </section>
+        <form id="flightForm">
+          <div class="form-grid">
+            <label class="field">
+              <span data-i18n="callsign">Callsign</span>
+              <input id="callsignInput" maxlength="12" required autocomplete="off"
+                     placeholder="e.g. RFS123" />
+            </label>
 
-    <section class="mapWrap">
-      <div id="map" class="map"></div>
+            <label class="field">
+              <span data-i18n="flightNumber">Flight number</span>
+              <input id="flightNumberInput" maxlength="12" autocomplete="off"
+                     placeholder="Optional" />
+            </label>
+
+            <label class="field">
+              <span data-i18n="registration">Registration</span>
+              <input id="registrationInput" maxlength="12" autocomplete="off"
+                     placeholder="Optional" />
+            </label>
+
+            <label class="field">
+              <span data-i18n="aircraft">Aircraft</span>
+              <input id="aircraftTypeInput" maxlength="12" autocomplete="off"
+                     placeholder="e.g. A320" />
+            </label>
+
+            <label class="field">
+              <span data-i18n="departure">Departure ICAO</span>
+              <input id="depIcaoInput" maxlength="4" minlength="4" required
+                     autocapitalize="characters" autocomplete="off" placeholder="ZBAA" />
+            </label>
+
+            <label class="field">
+              <span data-i18n="arrival">Arrival ICAO</span>
+              <input id="arrIcaoInput" maxlength="4" minlength="4" required
+                     autocapitalize="characters" autocomplete="off" placeholder="VHHH" />
+            </label>
+          </div>
+
+          <label class="check-row">
+            <input id="confirmPublicShare" type="checkbox" required />
+            <span data-i18n="publicNotice">
+              I understand that an active flight and its shared position appear on the shared map.
+            </span>
+          </label>
+
+          <label class="check-row">
+            <input id="shareDeviceLocation" type="checkbox" />
+            <span data-i18n="gpsNotice">
+              Share this device’s GPS position (not RFS simulator telemetry).
+            </span>
+          </label>
+
+          <div class="button-row">
+            <button id="startFlightBtn" class="button button-primary" type="submit"
+                    data-i18n="startSharing">Start sharing</button>
+            <button id="arriveBtn" class="button" type="button" disabled
+                    data-i18n="finishFlight">Finish flight</button>
+          </div>
+
+          <button id="resumeLocationBtn" class="button button-secondary" type="button" hidden
+                  data-i18n="resumeGps">Resume device GPS</button>
+        </form>
+
+        <div id="statusBox" class="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section>
+        <div class="section-heading">
+          <h2 data-i18n="liveTitle">Live flights</h2>
+          <span id="liveCount" class="count-badge">0</span>
+          <button id="fitFlightsBtn" class="button button-small" type="button"
+                  data-i18n="fitFlights">Fit map</button>
+        </div>
+        <div id="liveFlights" class="flight-list" aria-live="polite"></div>
+      </section>
+
+      <section>
+        <h2 data-i18n="chatTitle">Community chat</h2>
+        <div id="chatBox" class="chat-box" aria-live="polite"></div>
+
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" maxlength="500" autocomplete="off"
+                 data-i18n-placeholder="chatPlaceholder"
+                 placeholder="Write a message…" />
+          <button id="chatSendBtn" class="button button-primary" type="submit"
+                  data-i18n="send">Send</button>
+        </form>
+        <div id="chatStatus" class="status" role="status" aria-live="polite"></div>
+      </section>
+    </aside>
+
+    <section class="map-wrap" aria-label="Shared live flight map">
+      <div id="map"></div>
+      <p class="map-note" data-i18n="mapNote">
+        Markers show reported positions. Device GPS is not RFS simulator telemetry.
+      </p>
     </section>
   </main>
 
-  <!-- 非 module：先注入 window.SUPABASE_URL 等 -->
+  <!-- Keep the existing Supabase URL and publishable key in config.js. -->
   <script src="js/config.js"></script>
-
-  <!-- 主入口：只保留一个 module -->
-  <script type="module" src="js/app.js"></script>
-
-  <!-- MapLibre JS（非 module 也能用；我们在 app.js 里用 window.maplibregl） -->
   <script src="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

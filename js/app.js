@@ -1,144 +1,266 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { initAuthUI } from './auth.js';
-import { initLive } from './live.js';
-import { initChat } from './chat.js';
-import { MapService } from './map.js';
-
-const statusBox = document.getElementById('statusBox');
-
-if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
-  if (statusBox) statusBox.textContent = 'Missing Supabase configuration.';
-  throw new Error('Set SUPABASE_URL and SUPABASE_ANON_KEY in js/config.js');
-}
-
-const supabase = createClient(
-  window.SUPABASE_URL,
-  window.SUPABASE_ANON_KEY,
-  { auth: { persistSession: true, autoRefreshToken: true } }
-);
-
-const mapService = new MapService();
-
-try {
-  mapService.init();
-} catch (error) {
-  if (statusBox) statusBox.textContent = `Map unavailable: ${error.message}`;
-  console.error(error);
-}
-
-initAuthUI(supabase);
-initLive({
-  supabase,
-  mapService,
-  heartbeatSec: Number(window.LIVE_HEARTBEAT_SEC) || 15
-});
-initChat(supabase);
-
-const versionEl = document.getElementById('appVersion');
-if (versionEl) versionEl.textContent = `v${window.APP_VERSION || '1.1.0-beta.0'}`;
-
-const clockEl = document.getElementById('utcClock');
-if (clockEl) {
-  const updateClock = () => {
-    clockEl.textContent = `UTC ${new Date().toISOString().slice(11, 19)}`;
-  };
-  updateClock();
-  setInterval(updateClock, 1000);
-}
-
-// Static UI labels only. This is a language toggle, not machine translation.
 const translations = {
   en: {
-    appTitle: 'RFS Flight Companion',
-    searchTitle: 'Search active flights',
-    searchPlaceholder: 'Callsign, registration, flight number, or ICAO',
-    shareTitle: 'Share a flight',
-    callsign: 'Callsign',
-    flightNumber: 'Flight number',
-    registration: 'Registration',
-    aircraft: 'Aircraft',
-    departure: 'Departure ICAO',
-    arrival: 'Arrival ICAO',
-    publicNotice: 'I understand that an active flight and its shared position appear on the shared map.',
-    gpsNotice: 'Share this device’s GPS position (not RFS simulator telemetry).',
+    languageLabel: 'Language',
+    notSignedIn: 'Not signed in',
+    signIn: 'Sign in',
+    signOut: 'Sign out',
+    mapHeading: 'Live flight map',
+    mapHelp: 'Map startup is independent of Supabase',
+    sharingHeading: 'Flight sharing',
+    sharingHelp: 'Create a flight record and share its current status.',
+    callsignLabel: 'Callsign',
+    callsignPlaceholder: 'Your callsign',
+    flightNumberLabel: 'Flight number',
+    flightNumberPlaceholder: 'Optional',
+    registrationLabel: 'Registration',
+    registrationPlaceholder: 'Aircraft registration',
+    aircraftTypeLabel: 'Aircraft type',
+    aircraftTypePlaceholder: 'Aircraft type',
+    departureLabel: 'Departure ICAO',
+    departurePlaceholder: 'e.g. ZBAA',
+    arrivalLabel: 'Arrival ICAO',
+    arrivalPlaceholder: 'e.g. VHHH',
     startSharing: 'Start sharing',
-    finishFlight: 'Finish flight',
-    resumeGps: 'Resume device GPS',
-    liveTitle: 'Live flights',
-    fitFlights: 'Fit map',
-    chatTitle: 'Community chat',
-    chatPlaceholder: 'Write a message…',
+    finish: 'Finish',
+    resumeGps: 'Resume GPS',
+    shareGps: 'Share device GPS position',
+    gpsNote: 'Device GPS is not RFS simulator telemetry.',
+    liveHeading: 'Active flights',
+    activeFlightsLabel: 'Count',
+    searchLabel: 'Search active flights',
+    searchPlaceholder: 'Callsign, registration, flight number or ICAO',
+    loadingFlights: 'Loading flights…',
+    chatHeading: 'Community chat',
+    chatHelp: 'Sign in to send a message.',
+    chatMessageLabel: 'Message',
+    chatPlaceholder: 'Write a message',
     send: 'Send',
-    mapNote: 'Markers show reported positions. Device GPS is not RFS simulator telemetry.'
+    footerNote: 'SkyDelta beta',
+    missingSupabase:
+      'Supabase is not configured. Map startup is independent; sign-in, live flights, and chat are disabled.'
   },
+
   zh: {
-    appTitle: 'RFS 飞行伴侣',
-    searchTitle: '搜索活动航班',
-    searchPlaceholder: '呼号、注册号、航班号或 ICAO 代码',
-    shareTitle: '共享航班',
-    callsign: '呼号',
-    flightNumber: '航班号',
-    registration: '注册号',
-    aircraft: '机型',
-    departure: '出发机场 ICAO',
-    arrival: '到达机场 ICAO',
-    publicNotice: '我了解：活动航班及其共享位置会显示在共享地图上。',
-    gpsNotice: '共享此设备的 GPS 位置（不是 RFS 模拟器遥测）。',
-    startSharing: '开始共享',
-    finishFlight: '结束航班',
-    resumeGps: '恢复设备 GPS',
-    liveTitle: '实时航班',
-    fitFlights: '缩放至航班',
-    chatTitle: '社区聊天室',
-    chatPlaceholder: '输入消息…',
+    languageLabel: '语言',
+    notSignedIn: '尚未登录',
+    signIn: '登录',
+    signOut: '退出登录',
+    mapHeading: '实时航班地图',
+    mapHelp: '地图启动不依赖 Supabase',
+    sharingHeading: '航班分享',
+    sharingHelp: '创建航班记录并分享当前状态。',
+    callsignLabel: '呼号',
+    callsignPlaceholder: '输入你的呼号',
+    flightNumberLabel: '航班号',
+    flightNumberPlaceholder: '可选',
+    registrationLabel: '飞机注册号',
+    registrationPlaceholder: '飞机注册号',
+    aircraftTypeLabel: '机型',
+    aircraftTypePlaceholder: '输入机型',
+    departureLabel: '出发机场 ICAO',
+    departurePlaceholder: '例如 ZBAA',
+    arrivalLabel: '到达机场 ICAO',
+    arrivalPlaceholder: '例如 VHHH',
+    startSharing: '开始分享',
+    finish: '结束',
+    resumeGps: '恢复 GPS',
+    shareGps: '分享设备 GPS 位置',
+    gpsNote: '设备 GPS 不是 RFS 模拟器遥测数据。',
+    liveHeading: '正在飞行的航班',
+    activeFlightsLabel: '数量',
+    searchLabel: '搜索正在飞行的航班',
+    searchPlaceholder: '呼号、注册号、航班号或 ICAO',
+    loadingFlights: '正在加载航班…',
+    chatHeading: '社区聊天',
+    chatHelp: '登录后即可发送消息。',
+    chatMessageLabel: '消息',
+    chatPlaceholder: '输入消息',
     send: '发送',
-    mapNote: '标记显示已报告的位置。设备 GPS 不是 RFS 模拟器遥测。'
+    footerNote: 'SkyDelta 测试版',
+    missingSupabase:
+      '尚未配置 Supabase。地图仍会独立启动；登录、实时航班和聊天暂不可用。'
   }
 };
 
-function applyLanguage(language) {
+const languageSelect = document.getElementById('languageSelect');
+const statusElement = document.getElementById('statusBox');
+
+function resolveLanguage(choice) {
+  if (choice === 'zh') return 'zh';
+  if (choice === 'en') return 'en';
+
+  const browserLanguage =
+    typeof navigator !== 'undefined' ? navigator.language || '' : '';
+
+  return browserLanguage.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+
+function applyLanguage(choice) {
+  const language = resolveLanguage(choice);
   const dictionary = translations[language];
-  if (!dictionary) return;
 
   document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
-  window.appLang = language;
 
   document.querySelectorAll('[data-i18n]').forEach((element) => {
-    const value = dictionary[element.dataset.i18n];
-    if (value) element.textContent = value;
+    const key = element.dataset.i18n;
+    if (dictionary[key] !== undefined) {
+      element.textContent = dictionary[key];
+    }
   });
 
   document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
-    const value = dictionary[element.dataset.i18nPlaceholder];
-    if (value) element.placeholder = value;
+    const key = element.dataset.i18nPlaceholder;
+    if (dictionary[key] !== undefined) {
+      element.setAttribute('placeholder', dictionary[key]);
+    }
   });
 
-  const button = document.getElementById('langBtn');
-  if (button) button.textContent = language === 'en' ? '中文' : 'English';
+  return language;
+}
+
+function readSavedLanguage() {
+  try {
+    const saved = localStorage.getItem('skydelta-language');
+    if (saved === 'auto' || saved === 'en' || saved === 'zh') {
+      return saved;
+    }
+  } catch (error) {
+    console.warn('[SkyDelta] Could not read saved language preference:', error);
+  }
+
+  const configured = String(window.DEFAULT_LANG || 'auto');
+  return configured === 'en' || configured === 'zh' ? configured : 'auto';
+}
+
+let currentLanguage = readSavedLanguage();
+
+if (languageSelect) {
+  languageSelect.value = currentLanguage;
+}
+
+currentLanguage = applyLanguage(currentLanguage);
+
+languageSelect?.addEventListener('change', () => {
+  currentLanguage = applyLanguage(languageSelect.value);
 
   try {
-    localStorage.setItem('rfs-lang', language);
-  } catch {
-    // Storage may be disabled; the current page still works.
+    localStorage.setItem('skydelta-language', languageSelect.value);
+  } catch (error) {
+    console.warn('[SkyDelta] Could not save language preference:', error);
   }
-}
-
-let initialLanguage = 'en';
-try {
-  const saved = localStorage.getItem('rfs-lang');
-  if (saved === 'en' || saved === 'zh') {
-    initialLanguage = saved;
-  } else if (window.DEFAULT_LANG === 'auto') {
-    initialLanguage = navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  } else if (window.DEFAULT_LANG === 'zh' || window.DEFAULT_LANG === 'en') {
-    initialLanguage = window.DEFAULT_LANG;
-  }
-} catch {
-  initialLanguage = navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-}
-
-applyLanguage(initialLanguage);
-
-document.getElementById('langBtn')?.addEventListener('click', () => {
-  applyLanguage(window.appLang === 'en' ? 'zh' : 'en');
 });
+
+const versionElement = document.getElementById('appVersion');
+if (versionElement && window.APP_VERSION) {
+  versionElement.textContent = ` · ${window.APP_VERSION}`;
+}
+
+function setStatus(message, isError = false) {
+  if (!statusElement) return;
+
+  statusElement.textContent = message;
+  statusElement.dataset.state = isError ? 'error' : 'info';
+}
+
+async function startApplication() {
+  let mapService = null;
+
+  // Start the map before checking Supabase configuration.
+  try {
+    const { MapService } = await import('./map.js');
+
+    mapService = new MapService();
+    await mapService.init();
+
+    window.skyDeltaMapService = mapService;
+    console.info('[SkyDelta] Map initialization requested.');
+  } catch (error) {
+    window.skyDeltaMapInitError = error;
+    console.error('[SkyDelta] Map initialization failed:', error);
+    setStatus(
+      `Map initialization failed: ${error?.message || String(error)}`,
+      true
+    );
+  }
+
+  const supabaseUrl = String(window.SUPABASE_URL || '').trim();
+  const supabaseAnonKey = String(window.SUPABASE_ANON_KEY || '').trim();
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    console.warn(
+      '[SkyDelta] Supabase configuration is missing; auth, live flights, and chat are disabled.'
+    );
+
+    // Do not replace a map initialization error with the Supabase notice.
+    if (!window.skyDeltaMapInitError) {
+      const message =
+        currentLanguage === 'zh'
+          ? translations.zh.missingSupabase
+          : translations.en.missingSupabase;
+
+      setStatus(message);
+    }
+
+    return;
+  }
+
+  try {
+    const [
+      supabaseModule,
+      authModule,
+      liveModule,
+      chatModule
+    ] = await Promise.all([
+      import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),
+      import('./auth.js'),
+      import('./live.js'),
+      import('./chat.js')
+    ]);
+
+    if (typeof supabaseModule.createClient !== 'function') {
+      throw new Error('Supabase client library did not load correctly.');
+    }
+
+    const supabase = supabaseModule.createClient(
+      supabaseUrl,
+      supabaseAnonKey
+    );
+
+    window.skyDeltaSupabase = supabase;
+
+    const initializers = [
+      ['auth', () => authModule.initAuthUI(supabase)],
+      [
+        'live flights',
+        () =>
+          liveModule.initLive({
+            supabase,
+            mapService,
+            heartbeatSec: Number(window.LIVE_HEARTBEAT_SEC) || 15
+          })
+      ],
+      ['chat', () => chatModule.initChat(supabase)]
+    ];
+
+    for (const [featureName, initialize] of initializers) {
+      try {
+        initialize();
+      } catch (error) {
+        console.error(
+          `[SkyDelta] Could not initialize ${featureName}:`,
+          error
+        );
+      }
+    }
+
+    console.info('[SkyDelta] Supabase features initialized.');
+  } catch (error) {
+    console.error('[SkyDelta] Supabase features failed to initialize:', error);
+    setStatus(
+      `Supabase features unavailable: ${error?.message || String(error)}`,
+      true
+    );
+  }
+}
+
+void startApplication();

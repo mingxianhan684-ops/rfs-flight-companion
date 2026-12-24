@@ -1,159 +1,631 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e1a" />
-<title>SkyDelta — Route Planner &amp; Live Weather for RFS</title>
-<meta
-  name="description"
-  content="SkyDelta — Route Planner & Live Weather for RFS. A free-beta flight-planning and live-weather companion for RFS."
->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1120">
 
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="css/style.css" />
+  <title>SkyDelta — Route Planner &amp; Live Weather for RFS</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
   <link
     rel="stylesheet"
     href="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.css"
-  />
+  >
+
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: #0b1120;
+      color: #e6edf7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background: #0b1120;
+      color: #e6edf7;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #172235;
+      color: #e6edf7;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: #22324a;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    button[hidden] {
+      display: none !important;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #0d1727;
+      color: #e6edf7;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .sd-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+      padding: 12px 18px;
+      border-bottom: 1px solid #243247;
+      background: #101a2a;
+    }
+
+    .sd-brand {
+      display: grid;
+      gap: 3px;
+    }
+
+    .sd-logo {
+      color: #f8fafc;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+    }
+
+    .sd-subtitle {
+      color: #9eacc1;
+      font-size: 0.86rem;
+    }
+
+    .sd-account {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sd-auth-status {
+      color: #b9c5d6;
+      font-size: 0.9rem;
+    }
+
+    .sd-language {
+      display: grid;
+      gap: 3px;
+      color: #9eacc1;
+      font-size: 0.78rem;
+    }
+
+    .sd-language select {
+      min-height: 34px;
+      padding: 4px 8px;
+    }
+
+    .sd-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+      align-items: start;
+      gap: 12px;
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .sd-map-panel {
+      min-width: 0;
+    }
+
+    .map-wrap.sd-map-wrap {
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - 94px);
+      min-height: 440px;
+      overflow: hidden;
+      border: 1px solid #243247;
+      border-radius: 12px;
+      background: #101a2a;
+    }
+
+    .sd-map-toolbar {
+      display: flex;
+      flex: 0 0 34px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 34px;
+      padding: 0 12px;
+      border-bottom: 1px solid #243247;
+      color: #9eacc1;
+      font-size: 0.82rem;
+    }
+
+    .sd-map-toolbar h1 {
+      margin: 0;
+      color: #e6edf7;
+      font-size: 0.95rem;
+      font-weight: 650;
+    }
+
+    .sd-map-wrap > #map {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      height: calc(100% - 34px);
+      min-height: 0;
+    }
+
+    .sd-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100dvh - 94px);
+      overflow-y: auto;
+    }
+
+    .sd-card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #243247;
+      border-radius: 12px;
+      background: #101a2a;
+    }
+
+    .sd-card h2 {
+      margin: 0 0 8px;
+      color: #f1f5f9;
+      font-size: 1rem;
+    }
+
+    .sd-help,
+    .sd-note {
+      margin: 0 0 12px;
+      color: #9eacc1;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .sd-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .sd-form label,
+    .sd-search-label,
+    .sd-chat-label {
+      display: grid;
+      gap: 5px;
+      color: #bac6d7;
+      font-size: 0.84rem;
+    }
+
+    .sd-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sd-form .sd-checkbox {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    .sd-checkbox input {
+      width: auto;
+      min-height: auto;
+      margin: 3px 0 0;
+    }
+
+    .sd-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #startFlightBtn {
+      border-color: #2563eb;
+      background: #1d4ed8;
+      color: white;
+    }
+
+    .sd-status {
+      min-height: 1.3em;
+      margin: 10px 0 0;
+      color: #a9c8ff;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .sd-status[data-state="error"] {
+      color: #fca5a5;
+    }
+
+    .sd-section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sd-section-heading p {
+      margin: 0;
+      color: #9eacc1;
+      font-size: 0.82rem;
+    }
+
+    #liveFlights {
+      display: grid;
+      gap: 8px;
+      max-height: 240px;
+      margin-top: 10px;
+      overflow-y: auto;
+    }
+
+    .flight-row {
+      padding: 10px;
+      border: 1px solid #26364c;
+      border-radius: 8px;
+      background: #0d1727;
+    }
+
+    .flight-title {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .flight-route,
+    .flight-meta,
+    .empty-state {
+      color: #aab8ca;
+      font-size: 0.83rem;
+    }
+
+    .flight-meta {
+      margin-top: 4px;
+    }
+
+    #chatBox {
+      display: grid;
+      gap: 8px;
+      height: 190px;
+      margin: 10px 0;
+      padding: 8px;
+      overflow-y: auto;
+      border: 1px solid #26364c;
+      border-radius: 8px;
+      background: #0d1727;
+    }
+
+    .chat-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 8px;
+      font-size: 0.84rem;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-row time {
+      color: #8493a8;
+      font-size: 0.75rem;
+    }
+
+    .chat-row span {
+      grid-column: 1 / -1;
+    }
+
+    .sd-footer {
+      padding: 0 14px 14px;
+      color: #77869c;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 900px) {
+      .sd-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .sd-account {
+        justify-content: flex-start;
+      }
+
+      .sd-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .map-wrap.sd-map-wrap {
+        height: 52dvh;
+        min-height: 360px;
+      }
+
+      .sd-sidebar {
+        max-height: none;
+        overflow: visible;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .sd-header {
+        padding: 12px;
+      }
+
+      .sd-layout {
+        gap: 10px;
+        padding: 10px;
+      }
+
+      .sd-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sd-map-toolbar {
+        padding: 0 8px;
+      }
+
+      .sd-map-toolbar span {
+        font-size: 0.72rem;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <header class="topbar">
-    <div class="brand-block">
-      <strong class="logo" data-i18n="appTitle">RFS Flight Companion</strong>
-      <span id="appVersion" class="version"></span>
-    </div>
+  <div class="sd-root">
+    <header class="sd-header">
+      <div class="sd-brand">
+        <strong class="sd-logo">SkyDelta</strong>
+        <span class="sd-subtitle">Route Planner &amp; Live Weather for RFS</span>
+      </div>
 
-    <div class="topbar-actions">
-      <span id="utcClock" class="clock" aria-label="UTC time"></span>
-      <button id="langBtn" class="button button-small" type="button">中文</button>
-      <span id="authStatus" class="auth-status" role="status"></span>
-      <button id="signInBtn" class="button button-small" type="button">Sign in</button>
-      <button id="signOutBtn" class="button button-small" type="button" hidden>Sign out</button>
-    </div>
-  </header>
+      <div class="sd-account">
+        <label class="sd-language" for="languageSelect">
+          <span data-i18n="languageLabel">Language</span>
+          <select id="languageSelect" aria-label="Language">
+            <option value="auto">Auto</option>
+            <option value="en">English</option>
+            <option value="zh">中文</option>
+          </select>
+        </label>
 
-  <main class="layout">
-    <aside class="panel control-panel">
-      <section>
-        <h1 data-i18n="searchTitle">Search active flights</h1>
-        <input
-          id="searchInput"
-          type="search"
-          autocomplete="off"
-          data-i18n-placeholder="searchPlaceholder"
-          placeholder="Callsign, registration, flight number, or ICAO"
-          aria-label="Search active flights"
-        />
-        <p class="help-text">
-          Searches active flights by callsign, registration, flight number, and airport code.
-        </p>
-      </section>
+        <span id="authStatus" class="sd-auth-status" role="status"
+          data-i18n="notSignedIn">Not signed in</span>
+        <button id="signInBtn" type="button" data-i18n="signIn">Sign in</button>
+        <button id="signOutBtn" type="button" hidden data-i18n="signOut">
+          Sign out
+        </button>
+      </div>
+    </header>
 
-      <section>
-        <h2 data-i18n="shareTitle">Share a flight</h2>
-
-        <form id="flightForm">
-          <div class="form-grid">
-            <label class="field">
-              <span data-i18n="callsign">Callsign</span>
-              <input id="callsignInput" maxlength="12" required autocomplete="off"
-                     placeholder="e.g. RFS123" />
-            </label>
-
-            <label class="field">
-              <span data-i18n="flightNumber">Flight number</span>
-              <input id="flightNumberInput" maxlength="12" autocomplete="off"
-                     placeholder="Optional" />
-            </label>
-
-            <label class="field">
-              <span data-i18n="registration">Registration</span>
-              <input id="registrationInput" maxlength="12" autocomplete="off"
-                     placeholder="Optional" />
-            </label>
-
-            <label class="field">
-              <span data-i18n="aircraft">Aircraft</span>
-              <input id="aircraftTypeInput" maxlength="12" autocomplete="off"
-                     placeholder="e.g. A320" />
-            </label>
-
-            <label class="field">
-              <span data-i18n="departure">Departure ICAO</span>
-              <input id="depIcaoInput" maxlength="4" minlength="4" required
-                     autocapitalize="characters" autocomplete="off" placeholder="ZBAA" />
-            </label>
-
-            <label class="field">
-              <span data-i18n="arrival">Arrival ICAO</span>
-              <input id="arrIcaoInput" maxlength="4" minlength="4" required
-                     autocapitalize="characters" autocomplete="off" placeholder="VHHH" />
-            </label>
-          </div>
-
-          <label class="check-row">
-            <input id="confirmPublicShare" type="checkbox" required />
-            <span data-i18n="publicNotice">
-              I understand that an active flight and its shared position appear on the shared map.
+    <main class="sd-layout">
+      <section class="sd-map-panel" aria-labelledby="mapHeading">
+        <div class="map-wrap sd-map-wrap">
+          <div class="sd-map-toolbar">
+            <h1 id="mapHeading" data-i18n="mapHeading">Live flight map</h1>
+            <span data-i18n="mapHelp">
+              Map startup is independent of Supabase
             </span>
-          </label>
-
-          <label class="check-row">
-            <input id="shareDeviceLocation" type="checkbox" />
-            <span data-i18n="gpsNotice">
-              Share this device’s GPS position (not RFS simulator telemetry).
-            </span>
-          </label>
-
-          <div class="button-row">
-            <button id="startFlightBtn" class="button button-primary" type="submit"
-                    data-i18n="startSharing">Start sharing</button>
-            <button id="arriveBtn" class="button" type="button" disabled
-                    data-i18n="finishFlight">Finish flight</button>
           </div>
-
-          <button id="resumeLocationBtn" class="button button-secondary" type="button" hidden
-                  data-i18n="resumeGps">Resume device GPS</button>
-        </form>
-
-        <div id="statusBox" class="status" role="status" aria-live="polite"></div>
-      </section>
-
-      <section>
-        <div class="section-heading">
-          <h2 data-i18n="liveTitle">Live flights</h2>
-          <span id="liveCount" class="count-badge">0</span>
-          <button id="fitFlightsBtn" class="button button-small" type="button"
-                  data-i18n="fitFlights">Fit map</button>
+          <div id="map" aria-label="SkyDelta flight map"></div>
         </div>
-        <div id="liveFlights" class="flight-list" aria-live="polite"></div>
       </section>
 
-      <section>
-        <h2 data-i18n="chatTitle">Community chat</h2>
-        <div id="chatBox" class="chat-box" aria-live="polite"></div>
+      <aside class="sd-sidebar">
+        <section class="sd-card" aria-labelledby="sharingHeading">
+          <h2 id="sharingHeading" data-i18n="sharingHeading">
+            Flight sharing
+          </h2>
+          <p class="sd-help" data-i18n="sharingHelp">
+            Create a flight record and share its current status.
+          </p>
 
-        <form id="chatForm" class="chat-form">
-          <input id="chatInput" maxlength="500" autocomplete="off"
-                 data-i18n-placeholder="chatPlaceholder"
-                 placeholder="Write a message…" />
-          <button id="chatSendBtn" class="button button-primary" type="submit"
-                  data-i18n="send">Send</button>
-        </form>
-        <div id="chatStatus" class="status" role="status" aria-live="polite"></div>
-      </section>
-    </aside>
+          <form id="flightForm" class="sd-form">
+            <label for="callsignInput">
+              <span data-i18n="callsignLabel">Callsign</span>
+              <input
+                id="callsignInput"
+                type="text"
+                maxlength="32"
+                autocomplete="off"
+                data-i18n-placeholder="callsignPlaceholder"
+                placeholder="Your callsign"
+              >
+            </label>
 
-    <section class="map-wrap" aria-label="Shared live flight map">
-      <div id="map"></div>
-      <p class="map-note" data-i18n="mapNote">
-        Markers show reported positions. Device GPS is not RFS simulator telemetry.
-      </p>
-    </section>
-  </main>
+            <div class="sd-form-grid">
+              <label for="flightNumberInput">
+                <span data-i18n="flightNumberLabel">Flight number</span>
+                <input
+                  id="flightNumberInput"
+                  type="text"
+                  maxlength="32"
+                  autocomplete="off"
+                  data-i18n-placeholder="flightNumberPlaceholder"
+                  placeholder="Optional"
+                >
+              </label>
 
-  <!-- Keep the existing Supabase URL and publishable key in config.js. -->
+              <label for="registrationInput">
+                <span data-i18n="registrationLabel">Registration</span>
+                <input
+                  id="registrationInput"
+                  type="text"
+                  maxlength="16"
+                  autocomplete="off"
+                  data-i18n-placeholder="registrationPlaceholder"
+                  placeholder="Aircraft registration"
+                >
+              </label>
+            </div>
+
+            <label for="aircraftTypeInput">
+              <span data-i18n="aircraftTypeLabel">Aircraft type</span>
+              <input
+                id="aircraftTypeInput"
+                type="text"
+                maxlength="32"
+                autocomplete="off"
+                data-i18n-placeholder="aircraftTypePlaceholder"
+                placeholder="Aircraft type"
+              >
+            </label>
+
+            <div class="sd-form-grid">
+              <label for="depIcaoInput">
+                <span data-i18n="departureLabel">Departure ICAO</span>
+                <input
+                  id="depIcaoInput"
+                  type="text"
+                  inputmode="latin"
+                  maxlength="4"
+                  pattern="[A-Za-z0-9]{4}"
+                  autocomplete="off"
+                  required
+                  data-i18n-placeholder="departurePlaceholder"
+                  placeholder="e.g. ZBAA"
+                >
+              </label>
+
+              <label for="arrIcaoInput">
+                <span data-i18n="arrivalLabel">Arrival ICAO</span>
+                <input
+                  id="arrIcaoInput"
+                  type="text"
+                  inputmode="latin"
+                  maxlength="4"
+                  pattern="[A-Za-z0-9]{4}"
+                  autocomplete="off"
+                  required
+                  data-i18n-placeholder="arrivalPlaceholder"
+                  placeholder="e.g. VHHH"
+                >
+              </label>
+            </div>
+
+            <div class="sd-buttons">
+              <button id="startFlightBtn" type="submit" data-i18n="startSharing">
+                Start sharing
+              </button>
+              <button id="arriveBtn" type="button" disabled data-i18n="finish">
+                Finish
+              </button>
+              <button id="resumeLocationBtn" type="button" hidden
+                data-i18n="resumeGps">
+                Resume GPS
+              </button>
+            </div>
+
+            <label class="sd-checkbox" for="shareDeviceLocation">
+              <input id="shareDeviceLocation" type="checkbox">
+              <span data-i18n="shareGps">Share device GPS position</span>
+            </label>
+
+            <p class="sd-note" data-i18n="gpsNote">
+              Device GPS is not RFS simulator telemetry.
+            </p>
+          </form>
+
+          <p id="statusBox" class="sd-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="sd-card" aria-labelledby="liveHeading">
+          <div class="sd-section-heading">
+            <h2 id="liveHeading" data-i18n="liveHeading">Active flights</h2>
+            <p>
+              <span data-i18n="activeFlightsLabel">Count</span>:
+              <span id="liveCount">0</span>
+            </p>
+          </div>
+
+          <label class="sd-search-label" for="searchInput">
+            <span data-i18n="searchLabel">Search active flights</span>
+            <input
+              id="searchInput"
+              type="search"
+              autocomplete="off"
+              data-i18n-placeholder="searchPlaceholder"
+              placeholder="Callsign, registration, flight number or ICAO"
+            >
+          </label>
+
+          <div id="liveFlights" role="list" aria-live="polite">
+            <p class="empty-state" data-i18n="loadingFlights">
+              Loading flights…
+            </p>
+          </div>
+        </section>
+
+        <section class="sd-card" aria-labelledby="chatHeading">
+          <h2 id="chatHeading" data-i18n="chatHeading">Community chat</h2>
+          <p class="sd-help" data-i18n="chatHelp">
+            Sign in to send a message.
+          </p>
+
+          <div id="chatBox" aria-live="polite"></div>
+
+          <form id="chatForm" class="sd-form">
+            <label class="sd-chat-label" for="chatInput">
+              <span data-i18n="chatMessageLabel">Message</span>
+              <textarea
+                id="chatInput"
+                maxlength="500"
+                rows="3"
+                data-i18n-placeholder="chatPlaceholder"
+                placeholder="Write a message"
+              ></textarea>
+            </label>
+            <button id="chatSendBtn" type="submit" data-i18n="send">
+              Send
+            </button>
+          </form>
+
+          <p id="chatStatus" class="sd-status" role="status" aria-live="polite"></p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="sd-footer">
+      <span data-i18n="footerNote">SkyDelta beta</span>
+      <span id="appVersion"></span>
+    </footer>
+  </div>
+
   <script src="js/config.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.1.3/dist/maplibre-gl.js"></script>
   <script type="module" src="js/app.js"></script>

@@ -1,9 +1,12 @@
-# rfs-flight-companion
-A groundbreaking virtual testing RFS plugin
-# ✈️ RFS Flight Companion
+# SkyDelta
 
-> 专为 Real Flight Simulator (RFS) 玩家设计的航线规划 + 天气预警伴侣工具
+## Route Planner & Live Weather for RFS
 
+SkyDelta 是为 Real Flight Simulator（RFS）玩家打造的航线规划与实时天气伴侣应用。
+
+**当前阶段：免费 Beta，优先邀请测试。**
+
+**核心产品范围：**覆盖所有机场、所有机型，并提供地图、实时天气与机场天气预警。此处说明的是产品必须实现的范围，不代表仓库内的相关数据和功能已经全部完成并验证。
 ## 🌐 在线体验
 
 👉 **[点击打开 App](https://你的用户名.github.io/rfs-flight-companion)**

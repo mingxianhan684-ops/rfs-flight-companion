@@ -1,7 +1,9 @@
 {
-  "name": "RFS Flight Companion",
-  "short_name": "RFS Companion",
-  "description": "Real-time flight planning and tracking for RFS players",
+{
+  "name": "SkyDelta — Route Planner & Live Weather for RFS",
+  "short_name": "SkyDelta",
+  "description": "Route Planner & Live Weather for RFS"
+}
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0e1a",

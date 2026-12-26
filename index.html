@@ -442,6 +442,106 @@
               Map startup is independent of Supabase
             </span>
           </div>
+          <section id="route-planner" class="route-planner" aria-labelledby="route-planner-title">
+  <div class="route-planner__header">
+    <p class="route-planner__eyebrow">FLIGHT PLANNING</p>
+    <h2 id="route-planner-title">航线规划</h2>
+  </div>
+
+  <p class="route-planner__disclaimer">
+    <strong>直连预览，不是真实航路。</strong>
+    这条线只是机场间的大圆直线预览；不是航路点路线、ATC 放行、RFS 航路或可用于实际导航的数据。
+    机场坐标来自 OurAirports，可能不准确；请勿用于实际飞行导航。
+  </p>
+
+  <form id="route-preview-form" class="route-planner__form">
+    <label for="departure-icao">出发机场 ICAO</label>
+    <input
+      id="departure-icao"
+      name="departure_icao"
+      type="text"
+      required
+      minlength="4"
+      maxlength="4"
+      pattern="[A-Za-z0-9]{4}"
+      autocomplete="off"
+      autocapitalize="characters"
+      placeholder="例如 KJFK"
+      title="请输入 4 位字母或数字 ICAO 代码"
+    >
+
+    <label for="arrival-icao">到达机场 ICAO</label>
+    <input
+      id="arrival-icao"
+      name="arrival_icao"
+      type="text"
+      required
+      minlength="4"
+      maxlength="4"
+      pattern="[A-Za-z0-9]{4}"
+      autocomplete="off"
+      autocapitalize="characters"
+      placeholder="例如 KLAX"
+      title="请输入 4 位字母或数字 ICAO 代码"
+    >
+
+    <button type="submit">绘制直连预览并查询天气</button>
+  </form>
+
+  <p id="planner-status" class="route-planner__status" role="status" aria-live="polite">
+    正在准备机场索引……
+  </p>
+
+  <section id="planner-route-summary" class="route-planner__summary" hidden></section>
+  <section id="planner-weather" class="route-planner__weather" aria-live="polite"></section>
+
+  <form id="planner-save-form" class="route-planner__save" hidden>
+    <h3>保存计划</h3>
+
+    <label for="flight-callsign">呼号</label>
+    <input
+      id="flight-callsign"
+      type="text"
+      maxlength="32"
+      required
+      placeholder="例如 SKY123"
+    >
+
+    <label for="flight-registration">飞机注册号（可选）</label>
+    <input
+      id="flight-registration"
+      type="text"
+      maxlength="32"
+      placeholder="例如 N123AB"
+    >
+
+    <label for="flight-cruise-fl">巡航高度 FL（可选）</label>
+    <input id="flight-cruise-fl" type="number" min="0" step="1" placeholder="例如 350">
+
+    <label for="flight-fuel-kg">燃油 kg（可选）</label>
+    <input id="flight-fuel-kg" type="number" min="0" step="0.1">
+
+    <label for="flight-pax">乘客人数（可选）</label>
+    <input id="flight-pax" type="number" min="0" step="1">
+
+    <label class="route-planner__public-option" for="flight-public">
+      <input id="flight-public" type="checkbox">
+      <span>公开这个计划，允许持有链接的人查看</span>
+    </label>
+    <p class="route-planner__hint">
+      默认不公开。公开计划会写入数据库的 is_public=true；未勾选时明确保存为私有。
+      计划会保持 planned 状态，不会自动开始或结束飞行。
+    </p>
+
+    <button type="submit">保存计划</button>
+    <p id="planner-save-status" role="status" aria-live="polite"></p>
+    <a id="planner-share-link" hidden target="_blank" rel="noopener noreferrer">
+      打开公开计划链接
+    </a>
+  </form>
+</section>
+
+<div id="map"></div>
           <div id="map" aria-label="SkyDelta flight map"></div>
         </div>
       </section>

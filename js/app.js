@@ -1,3 +1,4 @@
+import { initRoutePlanner } from "./planner.js";
 const translations = {
   en: {
     languageLabel: 'Language',

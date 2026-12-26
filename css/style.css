@@ -420,3 +420,214 @@ input::placeholder {
     transition-duration: 0.01ms !important;
   }
 }
+/* SkyDelta route-planner panel; does not replace or resize the existing map. */
+.map-wrap {
+  position: relative;
+}
+
+#route-planner {
+  position: absolute;
+  z-index: 20;
+  top: 1rem;
+  left: 1rem;
+  width: min(22rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 1rem;
+  color: #e5edf7;
+  background: rgba(10, 18, 32, 0.94);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  font: inherit;
+}
+
+#route-planner [hidden] {
+  display: none !important;
+}
+
+.route-planner__header h2,
+.route-planner__save h3 {
+  margin: 0.15rem 0 0.7rem;
+}
+
+.route-planner__eyebrow {
+  margin: 0;
+  color: #76d9ff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.route-planner__disclaimer,
+.route-planner__hint {
+  margin: 0.65rem 0;
+  color: #d2dbea;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.route-planner__disclaimer {
+  padding: 0.65rem;
+  border-left: 3px solid #ffba54;
+  background: rgba(255, 186, 84, 0.09);
+}
+
+.route-planner__form,
+.route-planner__save {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.route-planner__form label,
+.route-planner__save > label {
+  margin-top: 0.35rem;
+  color: #dce6f4;
+  font-size: 0.82rem;
+}
+
+#route-planner input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 2.5rem;
+  box-sizing: border-box;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #43536c;
+  border-radius: 0.55rem;
+  color: #f5f8fc;
+  background: #111c2d;
+  font: inherit;
+}
+
+#route-planner input:focus {
+  outline: 2px solid #55c9f2;
+  outline-offset: 1px;
+}
+
+#route-planner button {
+  min-height: 2.65rem;
+  margin-top: 0.55rem;
+  padding: 0.6rem 0.8rem;
+  border: 0;
+  border-radius: 0.6rem;
+  color: #06111e;
+  background: #65d4f4;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#route-planner button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.route-planner__status,
+#planner-save-status {
+  min-height: 1.2rem;
+  margin: 0.55rem 0;
+  color: #c5d3e6;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.route-planner__summary {
+  margin-top: 0.75rem;
+  padding: 0.7rem;
+  border: 1px solid rgba(101, 212, 244, 0.3);
+  border-radius: 0.65rem;
+  background: rgba(101, 212, 244, 0.07);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.route-planner__weather {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.route-planner__weather-card {
+  padding: 0.7rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.route-planner__weather-card h3,
+.route-planner__weather-card h4 {
+  margin: 0.15rem 0 0.4rem;
+}
+
+.route-planner__weather-card h3 {
+  font-size: 0.95rem;
+}
+
+.route-planner__weather-card h4 {
+  color: #b9d7e8;
+  font-size: 0.8rem;
+}
+
+.route-planner__weather-card p {
+  margin: 0.3rem 0;
+  color: #cfdae8;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.route-planner__weather-card pre {
+  max-height: 10rem;
+  overflow: auto;
+  margin: 0.35rem 0 0.65rem;
+  padding: 0.55rem;
+  border-radius: 0.45rem;
+  color: #e4edf6;
+  background: #08111e;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.72rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.route-planner__public-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.route-planner__public-option input {
+  margin-top: 0.22rem;
+}
+
+#planner-share-link {
+  display: inline-block;
+  margin-top: 0.4rem;
+  color: #8de0ff;
+  overflow-wrap: anywhere;
+}
+
+.skydelta-planner-marker {
+  display: grid;
+  min-width: 2.8rem;
+  min-height: 1.75rem;
+  place-items: center;
+  padding: 0.15rem 0.35rem;
+  border: 2px solid #fff;
+  border-radius: 0.45rem;
+  color: #08111e;
+  background: #65d4f4;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  font: 800 0.72rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+@media (max-width: 700px) {
+  #route-planner {
+    top: 0.55rem;
+    left: 0.55rem;
+    width: min(21rem, calc(100% - 1.1rem));
+    max-height: 48%;
+    padding: 0.8rem;
+  }
+}

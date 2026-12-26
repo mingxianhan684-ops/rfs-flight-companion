@@ -1,4 +1,3 @@
-import { initRoutePlanner } from "./planner.js";
 const translations = {
   en: {
     languageLabel: 'Language',
@@ -162,6 +161,48 @@ function setStatus(message, isError = false) {
   statusElement.textContent = message;
   statusElement.dataset.state = isError ? 'error' : 'info';
 }
+function initializeRoutePlannerOnExistingMap(supabase, mapService) {
+  const map = mapService?.map;
+
+  if (!map) {
+    console.warn(
+      '[SkyDelta] Route planner skipped: the existing MapLibre map is unavailable.'
+    );
+    return;
+  }
+
+  const startPlanner = async () => {
+    try {
+      const { initRoutePlanner } = await import('./planner.js');
+
+      if (typeof initRoutePlanner !== 'function') {
+        throw new Error('js/planner.js does not export initRoutePlanner().');
+      }
+
+      await initRoutePlanner({ supabase, map });
+      console.info('[SkyDelta] Route planner initialized.');
+    } catch (error) {
+      console.error('[SkyDelta] Route planner initialization failed:', error);
+
+      const plannerStatus = document.getElementById('planner-status');
+      if (plannerStatus) {
+        plannerStatus.textContent =
+          `Route planner unavailable: ${error?.message || String(error)}`;
+        plannerStatus.dataset.state = 'error';
+      }
+    }
+  };
+
+  // MapService.loaded is set by the existing map's "load" handler.
+  // Wait for that handler so planner layers are added to the ready map style.
+  if (mapService.loaded) {
+    void startPlanner();
+  } else {
+    map.once('load', () => {
+      void startPlanner();
+    });
+  }
+}
 
 async function startApplication() {
   let mapService = null;
@@ -222,14 +263,16 @@ async function startApplication() {
       throw new Error('Supabase client library did not load correctly.');
     }
 
-    const supabase = supabaseModule.createClient(
-      supabaseUrl,
-      supabaseAnonKey
-    );
+const supabase = supabaseModule.createClient(
+  supabaseUrl,
+  supabaseAnonKey
+);
+window.skyDeltaSupabase = supabase;
 
-    window.skyDeltaSupabase = supabase;
+// 使用已经创建的 Supabase client 和 MapService 中的现有地图。
+initializeRoutePlannerOnExistingMap(supabase, mapService);
 
-    const initializers = [
+const initializers = [
       ['auth', () => authModule.initAuthUI(supabase)],
       [
         'live flights',
